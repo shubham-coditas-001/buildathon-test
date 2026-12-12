@@ -46,3 +46,15 @@ humans:    0
 
 2026-12-12T06:58:32.579Z -> heartbeat deliver blocked
 2026-12-12T07:00:14.169Z -> pipeline scout working
+# status · team the last commit  · 12:30
+stage:     deliver 8/8 · blocked
+now:       Run ended with exit 1; checks did not all pass
+progress:  planning
+tests:     not run yet
+cost:      $0.00
+humans:    0
+
+2026-12-12T07:00:17.699Z -> heartbeat deliver blocked
+2026-12-12T07:00:19.212Z -> stage_change deliver blocked
+2026-12-12T07:02:14.395Z -> stage_change scout working
+2026-12-12T07:03:01.826Z -> pipeline scout working

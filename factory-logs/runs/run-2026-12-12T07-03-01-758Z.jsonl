@@ -1,0 +1,1 @@
+zeroshot: local controller operation failed: cannot detach a controller from this Windows Job; run Zeroshot from a terminal that permits process breakaway or explicitly select --controller contained

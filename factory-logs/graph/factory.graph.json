@@ -82,7 +82,7 @@
           }
         ],
         "writeBindings": [],
-        "attempts": 2,
+        "attempts": 1,
         "timeoutMs": 2400000
       },
       {
@@ -118,7 +118,7 @@
           }
         ],
         "writeBindings": [],
-        "attempts": 2,
+        "attempts": 1,
         "timeoutMs": 2400000
       },
       {
@@ -154,7 +154,7 @@
           }
         ],
         "writeBindings": [],
-        "attempts": 2,
+        "attempts": 1,
         "timeoutMs": 2400000
       },
       {
@@ -190,7 +190,7 @@
           }
         ],
         "writeBindings": [],
-        "attempts": 2,
+        "attempts": 1,
         "timeoutMs": 2400000
       },
       {
@@ -377,7 +377,7 @@
                 }
               ],
               "writeBindings": [],
-              "attempts": 2,
+              "attempts": 1,
               "timeoutMs": 2400000
             },
             {
@@ -524,7 +524,7 @@
                       ]
                     }
                   ],
-                  "attempts": 2,
+                  "attempts": 1,
                   "signals": {
                     "verdict": [
                       "accepted",
@@ -590,7 +590,7 @@
                       ]
                     }
                   ],
-                  "attempts": 2,
+                  "attempts": 1,
                   "signals": {
                     "verdict": [
                       "accepted",

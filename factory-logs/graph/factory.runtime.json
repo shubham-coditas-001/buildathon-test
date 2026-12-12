@@ -7,7 +7,7 @@
   "nodes": {
     "scout": {
       "kind": "agent",
-      "model": "z-ai/glm-5.3-flash",
+      "model": "minimaxai/minimax-m3.1-flash",
       "sessionScope": "execution",
       "contextWindow": 128000,
       "maxTokens": 16000,
@@ -21,7 +21,7 @@
     },
     "spec": {
       "kind": "agent",
-      "model": "z-ai/glm-5.3-flash",
+      "model": "minimaxai/minimax-m3.1-flash",
       "sessionScope": "execution",
       "contextWindow": 128000,
       "maxTokens": 16000,
@@ -35,7 +35,7 @@
     },
     "planner": {
       "kind": "agent",
-      "model": "z-ai/glm-5.3-flash",
+      "model": "minimaxai/minimax-m3.1-flash",
       "sessionScope": "execution",
       "contextWindow": 128000,
       "maxTokens": 16000,
@@ -49,7 +49,7 @@
     },
     "tester": {
       "kind": "agent",
-      "model": "moonshotai/kimi-k3.1-pro",
+      "model": "minimaxai/minimax-m3.1-flash",
       "sessionScope": "execution",
       "contextWindow": 128000,
       "maxTokens": 16000,
@@ -70,7 +70,7 @@
     },
     "builder": {
       "kind": "agent",
-      "model": "moonshotai/kimi-k3.1-pro",
+      "model": "minimaxai/minimax-m3.1-flash",
       "sessionScope": "node_instance",
       "contextWindow": 128000,
       "maxTokens": 16000,
@@ -91,7 +91,7 @@
     },
     "acceptance": {
       "kind": "agent",
-      "model": "nvidia/nemotron-3-ultra-550b-a55b",
+      "model": "thinkingmachines/inkling-2-mini",
       "sessionScope": "execution",
       "contextWindow": 128000,
       "maxTokens": 16000,
@@ -105,7 +105,7 @@
     },
     "standards": {
       "kind": "agent",
-      "model": "nvidia/nemotron-3-ultra-550b-a55b",
+      "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
       "sessionScope": "execution",
       "contextWindow": 128000,
       "maxTokens": 16000,

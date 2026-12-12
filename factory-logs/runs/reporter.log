@@ -38,3 +38,15 @@ tests:     not run yet
 cost:      $0.00
 humans:    0
 
+(node:20152) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+# status · team the last commit  · 12:44
+stage:     deliver 8/8 · blocked
+now:       Run ended with exit 1; checks did not all pass
+progress:  planning
+tests:     not run yet
+cost:      $0.00
+humans:    0
+
+(node:3804) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)

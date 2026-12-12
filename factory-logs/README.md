@@ -12,4 +12,4 @@ What the factory did, kept for review.
 - `screenshots/`: browser screenshots from the end-to-end tests, if any
 
 Secret values are replaced with [REDACTED].
-Updated 2026-12-12T07:11:10.845Z.
+Updated 2026-12-12T07:15:24.956Z.

@@ -1,0 +1,5 @@
+zeroshot: error: unexpected argument 'run' found
+
+Usage: zeroshot run [OPTIONS] --title <TITLE>
+
+For more information, try '--help'.

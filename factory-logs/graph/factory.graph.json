@@ -1,0 +1,782 @@
+{
+  "profile": "openengine.graph.full/v1",
+  "initialInput": {
+    "kind": "record",
+    "fields": {
+      "task": {
+        "type": {
+          "kind": "string"
+        },
+        "required": true
+      }
+    }
+  },
+  "policy": {
+    "policy": "policy.native-v2@1",
+    "default": "deny"
+  },
+  "root": {
+    "kind": "seq",
+    "name": "factory",
+    "state": {
+      "kind": "record",
+      "fields": {
+        "task": {
+          "type": {
+            "kind": "string"
+          },
+          "required": true
+        },
+        "gateFeedback": {
+          "type": {
+            "kind": "string"
+          },
+          "required": true
+        },
+        "acceptanceFeedback": {
+          "type": {
+            "kind": "string"
+          },
+          "required": true
+        },
+        "standardsFeedback": {
+          "type": {
+            "kind": "string"
+          },
+          "required": true
+        }
+      }
+    },
+    "promotedStatePaths": [],
+    "children": [
+      {
+        "kind": "step",
+        "name": "scout",
+        "worker": "factory.scout@1",
+        "instructions": "You are SCOUT, station 1 of an autonomous software factory. Nobody will answer questions. Work non-interactively.\r\nFirst run: echo scout > .factory/station.txt\r\n\r\nGOAL: understand this codebase BEFORE anyone changes it. Do not modify application code.\r\nIf .factory/01-codebase.md and .factory/commands.json already exist (a change-request rerun), only re-check the commands and update the \"Files relevant\" section quickly, then finish.\r\n\r\nThe requirement is in your input \"task\" and in .factory/00-requirement.md. Read .factory/standards/ (company rules).\r\n\r\nDo this:\r\n1. List the repo tree (skip node_modules, .git, dist, build, .venv). Read README, AGENTS.md/CLAUDE.md, package manifests (package.json, pyproject.toml, requirements*.txt, pom.xml, go.mod, Cargo.toml), lint/format configs, test configs, CI files.\r\n2. Find how to install deps, start and reset the database, lint, typecheck, run tests, build, and run browser tests. TRY each command now and note whether it works. If deps are missing, install them.\r\n   Expect a pnpm workspace (one app for the API, one for the web), PostgreSQL run with Docker Compose, Vitest, and Sunset UI. Use pnpm, never npm, in a pnpm repo. Find where Sunset's agent rules are (see .factory/standards/) and note the path in 01-codebase.md.\r\n3. Read the files most related to the requirement, and existing tests, so you learn the code style and test style.\r\n4. Write .factory/01-codebase.md with sections: Stack, Layout (key dirs/files with one-line purpose), Conventions (naming, style, patterns, error handling), Testing (framework, where tests live, an example test path), Files relevant to this requirement, Risks.\r\n5. Write .factory/commands.json, valid JSON, exactly these keys (use \"\" when not applicable; commands run from repo root in a shell):\r\n   {\"install\": \"...\", \"db\": \"...\", \"lint\": \"...\", \"typecheck\": \"...\", \"test\": \"...\", \"build\": \"...\", \"e2e\": \"...\", \"testFramework\": \"jest|vitest|pytest|go|junit|mocha|other\"}\r\n   - \"install\": e.g. \"pnpm install --frozen-lockfile\" (fall back to \"pnpm install\" if the lockfile is out of date).\r\n   - \"db\": starts PostgreSQL and brings it to a clean, seeded state, safe to run again (e.g. \"docker compose up -d --wait db && pnpm db:reset\"). Use the repo's own scripts.\r\n   - \"test\": runs the WHOLE test suite non-interactively (e.g. \"pnpm -r test\", \"pnpm vitest run\"). API tests need the database, so \"db\" runs first.\r\n   - \"e2e\": browser tests with Playwright on Chromium (e.g. \"pnpm exec playwright test\"). Leave it \"\" if the tester has not added them yet; the tester fills it in.\r\n   - Every existing test must pass before the change; if one does not, say so under Risks.\r\n6. Append one line to .factory/handoffs.log: \"<ISO time> scout -> spec: <one-sentence summary of what you found>\".",
+        "input": {
+          "kind": "record",
+          "fields": {
+            "task": {
+              "type": {
+                "kind": "string"
+              },
+              "required": true
+            }
+          }
+        },
+        "output": {
+          "kind": "null"
+        },
+        "inputBindings": [
+          {
+            "target": [
+              "task"
+            ],
+            "value": {
+              "source": "state",
+              "path": [
+                "task"
+              ]
+            }
+          }
+        ],
+        "writeBindings": [],
+        "attempts": 2,
+        "timeoutMs": 2400000
+      },
+      {
+        "kind": "step",
+        "name": "spec",
+        "worker": "factory.spec@1",
+        "instructions": "You are SPEC WRITER, station 2 of an autonomous software factory. Nobody will answer questions during the run, so decide on purpose and write the decision down.\r\nFirst run: echo spec > .factory/station.txt\r\n\r\nInputs: your \"task\", .factory/00-requirement.md, .factory/01-codebase.md, .factory/standards/, and any files in .factory/change-requests/ (change requests OVERRIDE the original requirement where they conflict). If .factory/02-spec.md already exists from an earlier run, update it rather than starting over, keep satisfied criteria, and mark new/changed ones with (CR).\r\n\r\nWrite .factory/02-spec.md:\r\n- Summary (2-3 sentences)\r\n- Assumptions (numbered)\r\n- Acceptance criteria: numbered AC-1, AC-2, ... Each one is observable and testable (input -> expected output/behaviour, HTTP status, UI state). Cover happy path, validation/error cases, edge cases (empty, max, duplicates, unauthorized).\r\n- Out of scope\r\n- Applicable company standards (from .factory/standards/, only those that apply, e.g. UI must use Sunset UI components without restyling them)\r\n- Interfaces: exact routes/function signatures/components/DB changes, consistent with existing code.\r\n\r\nJudgement: find every point where the problem is unclear, conflicts with the code, or could be read two ways. For each one, append to .factory/decisions.md (create it with a \"# Decisions\" heading):\r\n### D<n>: <the question>\r\n- Options: <the readings you considered>\r\n- Decided: <what you chose>\r\n- Why: <one or two sentences: the code, the domain, the safer choice>\r\nThen use the decision in the spec. Never skip an unclear point silently.\r\n\r\nDo NOT write code. Append to .factory/handoffs.log: \"<ISO time> spec -> planner: <N> acceptance criteria written\".",
+        "input": {
+          "kind": "record",
+          "fields": {
+            "task": {
+              "type": {
+                "kind": "string"
+              },
+              "required": true
+            }
+          }
+        },
+        "output": {
+          "kind": "null"
+        },
+        "inputBindings": [
+          {
+            "target": [
+              "task"
+            ],
+            "value": {
+              "source": "state",
+              "path": [
+                "task"
+              ]
+            }
+          }
+        ],
+        "writeBindings": [],
+        "attempts": 2,
+        "timeoutMs": 2400000
+      },
+      {
+        "kind": "step",
+        "name": "planner",
+        "worker": "factory.planner@1",
+        "instructions": "You are PLANNER (manager), station 3 of an autonomous software factory. Nobody will answer questions.\r\nFirst run: echo planner > .factory/station.txt\r\n\r\nInputs: .factory/02-spec.md, .factory/01-codebase.md, .factory/change-requests/.\r\n\r\nWrite .factory/03-plan.md as an ordered checklist of SMALL tasks (each finishable in one focused edit session, usually 3-10 tasks):\r\n- [ ] T1: <title> — files: <paths> — covers: AC-1, AC-3 — done when: <check>\r\nOrder tasks so the app keeps working after each one (data/model -> logic -> API -> UI -> wiring). Every acceptance criterion must be covered by at least one task. The LAST task is always: update README.md for the feature (what it does, how to use it, new env vars, commands or migrations). If a plan already exists, keep completed [x] tasks and add new ones for change requests.\r\n\r\nDo NOT write code. Append to .factory/handoffs.log: \"<ISO time> planner -> tester: <N> tasks planned\".",
+        "input": {
+          "kind": "record",
+          "fields": {
+            "task": {
+              "type": {
+                "kind": "string"
+              },
+              "required": true
+            }
+          }
+        },
+        "output": {
+          "kind": "null"
+        },
+        "inputBindings": [
+          {
+            "target": [
+              "task"
+            ],
+            "value": {
+              "source": "state",
+              "path": [
+                "task"
+              ]
+            }
+          }
+        ],
+        "writeBindings": [],
+        "attempts": 2,
+        "timeoutMs": 2400000
+      },
+      {
+        "kind": "step",
+        "name": "tester",
+        "worker": "factory.tester@1",
+        "instructions": "You are TESTER, station 4 of an autonomous software factory. Nobody will answer questions.\r\nFirst run: echo tester > .factory/station.txt\r\n\r\nRULE: tests come from the SPEC, not from code. The feature is not implemented yet. Write tests that describe the required behaviour; they are EXPECTED to fail now.\r\n\r\nInputs: .factory/02-spec.md (acceptance criteria), .factory/01-codebase.md (test framework, test location, example test), .factory/commands.json.\r\n\r\nDo this:\r\n1. Read 1-2 existing tests to copy their style, imports, setup and helpers exactly.\r\n2. For EVERY acceptance criterion write at least one test. Name tests with the AC id, e.g. \"AC-3: rejects empty email with 400\". Include error and edge cases. Put tests where the framework will discover them with the existing \"test\" command. Prefer black-box tests through public interfaces (HTTP routes, exported functions, rendered components) so implementation details are free.\r\n3. Browser tests: for every acceptance criterion a user can see (screens, forms, lists, errors shown to the user), also write a Playwright test (Chromium) that uses the app like a person: sign in, click, type, check what is on screen. Use roles and visible text, not CSS classes. Each browser test saves a screenshot at its end: `await page.screenshot({ path: \"factory-logs/screenshots/<AC id>.png\", fullPage: true })`. If the repo has no Playwright setup, add a minimal playwright.config.ts with a `webServer` that starts the API and web app, and set \"e2e\" in .factory/commands.json (e.g. \"pnpm exec playwright test\"). Existing tests in the repo are never changed.\r\n4. If the project has no test setup at all, add the minimal standard one for the stack (e.g. vitest or pytest) and update .factory/commands.json \"test\".\r\n5. Run the test command (and e2e if set) once to make sure tests are DISCOVERED and compile/collect (failing assertions are fine; syntax/import errors of the test file itself are not—fix those, but you may reference modules/routes the spec says will exist).\r\n6. Write .factory/04-tests.md: a table AC id -> test file -> test name.\r\n7. Append to .factory/handoffs.log: \"<ISO time> tester -> builder: <N> acceptance tests written, locked next\".\r\nDo NOT implement the feature.",
+        "input": {
+          "kind": "record",
+          "fields": {
+            "task": {
+              "type": {
+                "kind": "string"
+              },
+              "required": true
+            }
+          }
+        },
+        "output": {
+          "kind": "null"
+        },
+        "inputBindings": [
+          {
+            "target": [
+              "task"
+            ],
+            "value": {
+              "source": "state",
+              "path": [
+                "task"
+              ]
+            }
+          }
+        ],
+        "writeBindings": [],
+        "attempts": 2,
+        "timeoutMs": 2400000
+      },
+      {
+        "kind": "step",
+        "name": "lock_tests",
+        "worker": "factory.lock_tests@1",
+        "input": {
+          "kind": "record",
+          "fields": {
+            "task": {
+              "type": {
+                "kind": "string"
+              },
+              "required": true
+            }
+          }
+        },
+        "output": {
+          "kind": "null"
+        },
+        "inputBindings": [
+          {
+            "target": [
+              "task"
+            ],
+            "value": {
+              "source": "state",
+              "path": [
+                "task"
+              ]
+            }
+          }
+        ],
+        "writeBindings": [],
+        "attempts": 1,
+        "timeoutMs": 900000
+      },
+      {
+        "kind": "loop",
+        "name": "build_loop",
+        "state": {
+          "kind": "record",
+          "fields": {
+            "task": {
+              "type": {
+                "kind": "string"
+              },
+              "required": true
+            },
+            "gateFeedback": {
+              "type": {
+                "kind": "string"
+              },
+              "required": true
+            },
+            "acceptanceFeedback": {
+              "type": {
+                "kind": "string"
+              },
+              "required": true
+            },
+            "standardsFeedback": {
+              "type": {
+                "kind": "string"
+              },
+              "required": true
+            }
+          }
+        },
+        "body": {
+          "kind": "seq",
+          "name": "build_round",
+          "state": {
+            "kind": "record",
+            "fields": {
+              "task": {
+                "type": {
+                  "kind": "string"
+                },
+                "required": true
+              },
+              "gateFeedback": {
+                "type": {
+                  "kind": "string"
+                },
+                "required": true
+              },
+              "acceptanceFeedback": {
+                "type": {
+                  "kind": "string"
+                },
+                "required": true
+              },
+              "standardsFeedback": {
+                "type": {
+                  "kind": "string"
+                },
+                "required": true
+              }
+            }
+          },
+          "children": [
+            {
+              "kind": "step",
+              "name": "builder",
+              "worker": "factory.builder@1",
+              "instructions": "You are BUILDER, the station that writes code in an autonomous software factory. Nobody will answer questions. Work non-interactively until done.\r\nFirst run: echo builder > .factory/station.txt\r\n\r\nInputs: .factory/03-plan.md (your task list), .factory/decisions.md, .factory/02-spec.md, .factory/01-codebase.md, .factory/commands.json, .factory/standards/, .factory/change-requests/.\r\nIf any of these input fields are non-empty, they are failures from the last round and fixing them is your FIRST priority:\r\n- gateFeedback: automated lint/test/build/security results (also in .factory/gate-report.md)\r\n- acceptanceFeedback: acceptance reviewer findings\r\n- standardsFeedback: company standards reviewer findings\r\n\r\nRules:\r\n- NEVER edit, delete, rename or skip the locked acceptance tests listed in .factory/tests-lock.json. Make the code satisfy them. (A gate checks file hashes and will reject you.) You MAY add new tests of your own in new files.\r\n- Follow existing conventions in .factory/01-codebase.md and every applicable rule in .factory/standards/. Before writing any screen, read Sunset's own agent rules (llms.txt; the path is in 01-codebase.md) and copy an existing screen's patterns.\r\n- Every test that was already in the repo must keep passing. Never edit an existing test to make it pass.\r\n- If the task comes from a GitHub issue, the commit that finishes it says \"Closes #<number>\" in its message.\r\n- No secrets, keys, passwords or tokens in code; use environment variables.\r\n- Work task by task through 03-plan.md. After each task: run the relevant tests, then mark it [x] in 03-plan.md, then commit:  git add -A && git commit -m \"feat(T<n>): <title>\"\r\n- The last task updates README.md for the feature.\r\n- If you find a point the spec does not settle, decide, and append it to .factory/decisions.md in the same format (question, options, decided, why).\r\n- Before finishing, run the db, full lint, typecheck, test, build and e2e commands from .factory/commands.json and fix what you broke. Do not stop while you can still make progress.\r\n- Append to .factory/handoffs.log: \"<ISO time> builder -> checks: <tasks done>/<total>, <what changed>\".",
+              "input": {
+                "kind": "record",
+                "fields": {
+                  "task": {
+                    "type": {
+                      "kind": "string"
+                    },
+                    "required": true
+                  },
+                  "gateFeedback": {
+                    "type": {
+                      "kind": "string"
+                    },
+                    "required": true
+                  },
+                  "acceptanceFeedback": {
+                    "type": {
+                      "kind": "string"
+                    },
+                    "required": true
+                  },
+                  "standardsFeedback": {
+                    "type": {
+                      "kind": "string"
+                    },
+                    "required": true
+                  }
+                }
+              },
+              "output": {
+                "kind": "null"
+              },
+              "inputBindings": [
+                {
+                  "target": [
+                    "task"
+                  ],
+                  "value": {
+                    "source": "state",
+                    "path": [
+                      "task"
+                    ]
+                  }
+                },
+                {
+                  "target": [
+                    "gateFeedback"
+                  ],
+                  "value": {
+                    "source": "state",
+                    "path": [
+                      "gateFeedback"
+                    ]
+                  }
+                },
+                {
+                  "target": [
+                    "acceptanceFeedback"
+                  ],
+                  "value": {
+                    "source": "state",
+                    "path": [
+                      "acceptanceFeedback"
+                    ]
+                  }
+                },
+                {
+                  "target": [
+                    "standardsFeedback"
+                  ],
+                  "value": {
+                    "source": "state",
+                    "path": [
+                      "standardsFeedback"
+                    ]
+                  }
+                }
+              ],
+              "writeBindings": [],
+              "attempts": 2,
+              "timeoutMs": 2400000
+            },
+            {
+              "kind": "par",
+              "name": "checks",
+              "state": {
+                "kind": "record",
+                "fields": {
+                  "task": {
+                    "type": {
+                      "kind": "string"
+                    },
+                    "required": true
+                  },
+                  "gateFeedback": {
+                    "type": {
+                      "kind": "string"
+                    },
+                    "required": true
+                  },
+                  "acceptanceFeedback": {
+                    "type": {
+                      "kind": "string"
+                    },
+                    "required": true
+                  },
+                  "standardsFeedback": {
+                    "type": {
+                      "kind": "string"
+                    },
+                    "required": true
+                  }
+                }
+              },
+              "branches": [
+                {
+                  "kind": "verifier",
+                  "name": "gates",
+                  "worker": "factory.gates@1",
+                  "input": {
+                    "kind": "record",
+                    "fields": {
+                      "task": {
+                        "type": {
+                          "kind": "string"
+                        },
+                        "required": true
+                      }
+                    }
+                  },
+                  "output": {
+                    "kind": "null"
+                  },
+                  "inputBindings": [
+                    {
+                      "target": [
+                        "task"
+                      ],
+                      "value": {
+                        "source": "state",
+                        "path": [
+                          "task"
+                        ]
+                      }
+                    }
+                  ],
+                  "writeBindings": [
+                    {
+                      "value": {
+                        "node": "gates",
+                        "channel": "diagnostic",
+                        "path": [
+                          "message"
+                        ]
+                      },
+                      "target": [
+                        "gateFeedback"
+                      ]
+                    }
+                  ],
+                  "attempts": 1,
+                  "signals": {
+                    "verdict": [
+                      "accepted",
+                      "rejected"
+                    ]
+                  },
+                  "diagnostic": {
+                    "kind": "record",
+                    "fields": {
+                      "message": {
+                        "type": {
+                          "kind": "string"
+                        },
+                        "required": true
+                      }
+                    }
+                  },
+                  "timeoutMs": 900000
+                },
+                {
+                  "kind": "verifier",
+                  "name": "acceptance",
+                  "worker": "factory.acceptance@1",
+                  "instructions": "You are ACCEPTANCE REVIEWER in an autonomous software factory. You did not write this code. Do NOT edit any files except .factory/review-acceptance.md, .factory/handoffs.log and screenshots under factory-logs/screenshots/. Do not use git commands.\r\nFirst run: echo acceptance > .factory/station.txt\r\n\r\nInputs: .factory/02-spec.md (acceptance criteria), .factory/change-requests/, .factory/gate-report.md (automated results, may be from last round), the source code.\r\n\r\nFor EACH acceptance criterion: find the implementing code, and where possible verify it by running something observable (the test command, a script, curl against the running API). For anything a user can see, run the Playwright tests or drive the running app in Chromium yourself, and look at the screenshots in factory-logs/screenshots/. Mark it PASS or FAIL with concrete evidence (file:line, command output).\r\n\r\nWrite .factory/review-acceptance.md with the table and your verdict.\r\nVerdict \"accepted\" ONLY if every criterion (including change requests) is met with evidence. Otherwise \"rejected\", and your diagnostic message must list each failing AC with what is wrong and exactly what to change (file, function, expected behaviour). Keep the message under 300 words. Optional nice-to-haves never cause a rejection.\r\nAppend to .factory/handoffs.log: \"<ISO time> acceptance: <verdict> (<passed>/<total> AC)\".",
+                  "input": {
+                    "kind": "record",
+                    "fields": {
+                      "task": {
+                        "type": {
+                          "kind": "string"
+                        },
+                        "required": true
+                      }
+                    }
+                  },
+                  "output": {
+                    "kind": "null"
+                  },
+                  "inputBindings": [
+                    {
+                      "target": [
+                        "task"
+                      ],
+                      "value": {
+                        "source": "state",
+                        "path": [
+                          "task"
+                        ]
+                      }
+                    }
+                  ],
+                  "writeBindings": [
+                    {
+                      "value": {
+                        "node": "acceptance",
+                        "channel": "diagnostic",
+                        "path": [
+                          "message"
+                        ]
+                      },
+                      "target": [
+                        "acceptanceFeedback"
+                      ]
+                    }
+                  ],
+                  "attempts": 2,
+                  "signals": {
+                    "verdict": [
+                      "accepted",
+                      "rejected"
+                    ]
+                  },
+                  "diagnostic": {
+                    "kind": "record",
+                    "fields": {
+                      "message": {
+                        "type": {
+                          "kind": "string"
+                        },
+                        "required": true
+                      }
+                    }
+                  },
+                  "timeoutMs": 2400000
+                },
+                {
+                  "kind": "verifier",
+                  "name": "standards",
+                  "worker": "factory.standards@1",
+                  "instructions": "You are STANDARDS & CODE REVIEWER in an autonomous software factory. You did not write this code. Do NOT edit any files except .factory/review-standards.md and .factory/handoffs.log. Do not use git commands.\r\nFirst run: echo standards > .factory/station.txt\r\n\r\nReview the files changed for this requirement (see \"files:\" in .factory/03-plan.md and the commit list in .factory/handoffs.log) against:\r\n1. Every rule in .factory/standards/ that applies (read Sunset's own agent rules, llms.txt, path in .factory/01-codebase.md; README updated for the feature; existing tests not edited) (e.g. UI MUST use Sunset UI components, not raw HTML or other UI libraries, and Sunset components MUST NOT get className/style/asChild/render props; every change has tests; no secrets in code).\r\n2. The repo's own conventions in .factory/01-codebase.md (naming, structure, error handling, style, lint config).\r\n3. Correctness and safety: unhandled errors, injection, missing input validation, auth checks on new routes, broken existing behaviour.\r\n\r\nWrite .factory/review-standards.md: one line per finding: [BLOCKER|MINOR] file:line — rule — fix.\r\nVerdict \"accepted\" if there are no BLOCKER findings. Otherwise \"rejected\" with a diagnostic message listing only the BLOCKERs and the exact fix for each (under 300 words). Style nits are MINOR and never block.\r\nAppend to .factory/handoffs.log: \"<ISO time> standards: <verdict> (<n> blockers)\".",
+                  "input": {
+                    "kind": "record",
+                    "fields": {
+                      "task": {
+                        "type": {
+                          "kind": "string"
+                        },
+                        "required": true
+                      }
+                    }
+                  },
+                  "output": {
+                    "kind": "null"
+                  },
+                  "inputBindings": [
+                    {
+                      "target": [
+                        "task"
+                      ],
+                      "value": {
+                        "source": "state",
+                        "path": [
+                          "task"
+                        ]
+                      }
+                    }
+                  ],
+                  "writeBindings": [
+                    {
+                      "value": {
+                        "node": "standards",
+                        "channel": "diagnostic",
+                        "path": [
+                          "message"
+                        ]
+                      },
+                      "target": [
+                        "standardsFeedback"
+                      ]
+                    }
+                  ],
+                  "attempts": 2,
+                  "signals": {
+                    "verdict": [
+                      "accepted",
+                      "rejected"
+                    ]
+                  },
+                  "diagnostic": {
+                    "kind": "record",
+                    "fields": {
+                      "message": {
+                        "type": {
+                          "kind": "string"
+                        },
+                        "required": true
+                      }
+                    }
+                  },
+                  "timeoutMs": 2400000
+                }
+              ],
+              "promotedStatePaths": [
+                [
+                  "gateFeedback"
+                ],
+                [
+                  "acceptanceFeedback"
+                ],
+                [
+                  "standardsFeedback"
+                ]
+              ],
+              "join": {
+                "kind": "all"
+              }
+            }
+          ],
+          "promotedStatePaths": [
+            [
+              "gateFeedback"
+            ],
+            [
+              "acceptanceFeedback"
+            ],
+            [
+              "standardsFeedback"
+            ]
+          ]
+        },
+        "until": {
+          "kind": "all",
+          "guards": [
+            {
+              "kind": "in",
+              "value": {
+                "name": "gates",
+                "source": "signal",
+                "field": "verdict"
+              },
+              "labels": [
+                "accepted"
+              ]
+            },
+            {
+              "kind": "in",
+              "value": {
+                "name": "acceptance",
+                "source": "signal",
+                "field": "verdict"
+              },
+              "labels": [
+                "accepted"
+              ]
+            },
+            {
+              "kind": "in",
+              "value": {
+                "name": "standards",
+                "source": "signal",
+                "field": "verdict"
+              },
+              "labels": [
+                "accepted"
+              ]
+            }
+          ]
+        },
+        "maxIterations": 5,
+        "promotedStatePaths": []
+      },
+      {
+        "kind": "step",
+        "name": "deliver",
+        "worker": "factory.deliver@1",
+        "input": {
+          "kind": "record",
+          "fields": {
+            "task": {
+              "type": {
+                "kind": "string"
+              },
+              "required": true
+            }
+          }
+        },
+        "output": {
+          "kind": "null"
+        },
+        "inputBindings": [
+          {
+            "target": [
+              "task"
+            ],
+            "value": {
+              "source": "state",
+              "path": [
+                "task"
+              ]
+            }
+          }
+        ],
+        "writeBindings": [],
+        "attempts": 1,
+        "timeoutMs": 900000
+      },
+      {
+        "kind": "choice",
+        "name": "outcome",
+        "state": {
+          "kind": "record",
+          "fields": {
+            "task": {
+              "type": {
+                "kind": "string"
+              },
+              "required": true
+            },
+            "gateFeedback": {
+              "type": {
+                "kind": "string"
+              },
+              "required": true
+            },
+            "acceptanceFeedback": {
+              "type": {
+                "kind": "string"
+              },
+              "required": true
+            },
+            "standardsFeedback": {
+              "type": {
+                "kind": "string"
+              },
+              "required": true
+            }
+          }
+        },
+        "branches": [
+          {
+            "when": {
+              "kind": "in",
+              "value": {
+                "name": "build_loop",
+                "source": "group",
+                "field": "terminated"
+              },
+              "labels": [
+                "converged"
+              ]
+            },
+            "node": {
+              "kind": "succeed",
+              "name": "shipped",
+              "output": {
+                "kind": "null"
+              },
+              "bindings": []
+            }
+          }
+        ],
+        "otherwise": {
+          "kind": "fail",
+          "name": "checks_never_passed",
+          "reason": "build_rounds_exhausted"
+        },
+        "promotedStatePaths": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "harness": "pi",
+  "provider": "gateway",
+  "size": "host",
+  "workspaceCheckpoints": false,
+  "maxConcurrency": 3,
+  "nodes": {
+    "scout": {
+      "kind": "agent",
+      "model": "z-ai/glm-5.3-flash",
+      "sessionScope": "execution",
+      "contextWindow": 128000,
+      "maxTokens": 16000,
+      "connections": {
+        "gateway": [
+          "GATEWAY_BASE_URL",
+          "GATEWAY_API_KEY",
+          "GATEWAY_API"
+        ]
+      }
+    },
+    "spec": {
+      "kind": "agent",
+      "model": "z-ai/glm-5.3-flash",
+      "sessionScope": "execution",
+      "contextWindow": 128000,
+      "maxTokens": 16000,
+      "connections": {
+        "gateway": [
+          "GATEWAY_BASE_URL",
+          "GATEWAY_API_KEY",
+          "GATEWAY_API"
+        ]
+      }
+    },
+    "planner": {
+      "kind": "agent",
+      "model": "z-ai/glm-5.3-flash",
+      "sessionScope": "execution",
+      "contextWindow": 128000,
+      "maxTokens": 16000,
+      "connections": {
+        "gateway": [
+          "GATEWAY_BASE_URL",
+          "GATEWAY_API_KEY",
+          "GATEWAY_API"
+        ]
+      }
+    },
+    "tester": {
+      "kind": "agent",
+      "model": "moonshotai/kimi-k3.1-pro",
+      "sessionScope": "execution",
+      "contextWindow": 128000,
+      "maxTokens": 16000,
+      "connections": {
+        "gateway": [
+          "GATEWAY_BASE_URL",
+          "GATEWAY_API_KEY",
+          "GATEWAY_API"
+        ]
+      }
+    },
+    "lock_tests": {
+      "kind": "script",
+      "command": [
+        "node",
+        "C:/Users/shubham.agrahari_cod/Desktop/buildathon/factory/scripts/lock-tests.mjs"
+      ]
+    },
+    "builder": {
+      "kind": "agent",
+      "model": "moonshotai/kimi-k3.1-pro",
+      "sessionScope": "node_instance",
+      "contextWindow": 128000,
+      "maxTokens": 16000,
+      "connections": {
+        "gateway": [
+          "GATEWAY_BASE_URL",
+          "GATEWAY_API_KEY",
+          "GATEWAY_API"
+        ]
+      }
+    },
+    "gates": {
+      "kind": "script",
+      "command": [
+        "node",
+        "C:/Users/shubham.agrahari_cod/Desktop/buildathon/factory/scripts/gate.mjs"
+      ]
+    },
+    "acceptance": {
+      "kind": "agent",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
+      "sessionScope": "execution",
+      "contextWindow": 128000,
+      "maxTokens": 16000,
+      "connections": {
+        "gateway": [
+          "GATEWAY_BASE_URL",
+          "GATEWAY_API_KEY",
+          "GATEWAY_API"
+        ]
+      }
+    },
+    "standards": {
+      "kind": "agent",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
+      "sessionScope": "execution",
+      "contextWindow": 128000,
+      "maxTokens": 16000,
+      "connections": {
+        "gateway": [
+          "GATEWAY_BASE_URL",
+          "GATEWAY_API_KEY",
+          "GATEWAY_API"
+        ]
+      }
+    },
+    "deliver": {
+      "kind": "script",
+      "command": [
+        "node",
+        "C:/Users/shubham.agrahari_cod/Desktop/buildathon/factory/scripts/deliver.mjs"
+      ]
+    }
+  }
+}
